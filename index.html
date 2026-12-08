@@ -266,7 +266,7 @@ function ext(pts,w,bev){const sh=new THREE.Shape();pts.forEach((p,i)=>i?sh.lineT
 const TY={sedan:{L:4.5,belt:.95,roof:1.45,ws:[1.1,.55],rw:[-.8,-1.35],hood:.85,trunk:.95,nose:.6},
  suv:{L:4.6,belt:1.1,roof:1.8,ws:[1.25,.9],rw:[-1.75,-1.85],hood:1,trunk:1.2,nose:.75},
  van:{L:5.2,belt:1.2,roof:2.15,ws:[1.8,1.4],rw:[-2.35,-2.45],hood:1,trunk:1.35,nose:.7,W:2},
- sport:{L:4.1,belt:.95,roof:1.42,ws:[.85,.2],rw:[-1.45,-1.75],hood:.9,trunk:.95,nose:.66}};
+ sport:{L:4.1,belt:.95,roof:1.42,ws:[.85,.2],rw:[-1.45,-1.75],hood:.9,trunk:.95,nose:.66},muscle:{L:4.8,belt:.98,roof:1.38,ws:[.75,.15],rw:[-1.3,-1.9],hood:1,trunk:1,nose:.7,W:1.95},hatch:{L:3.9,belt:.95,roof:1.5,ws:[.85,.5],rw:[-1.15,-1.6],hood:.82,trunk:1.15,nose:.58},pickup:{L:5.3,belt:1.15,roof:1.85,ws:[.9,.35],rw:[-.6,-.75],hood:1.05,trunk:.95,nose:.8,W:2},super:{L:4.5,belt:.85,roof:1.15,ws:[1,-.1],rw:[-.9,-1.6],hood:.72,trunk:.88,nose:.5,W:2}};
 road.material.envMap=env;road.material.envMapIntensity=.4;
 const rimM=mat(0xdfe4ea,{metalness:.7,roughness:.25,envMapIntensity:1.8});
 const cmat=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=8;return new THREE.MeshStandardMaterial({map:x,transparent:true,roughness:.4,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})};
@@ -329,7 +329,7 @@ function buildTruck(){const g=new THREE.Group(),add=(w,h,d,x,y,z,m,p)=>{const o=
  return g}
 /* player car */
 const PALS=[{base:0x56b8f0,trim:0xffffff,sill:0x1b2530},{base:0xffffff,trim:0x2a9df4,sill:0x1b2530},{base:0xe23a2e,trim:0xffffff,sill:0x1b2530},{base:0xf2b705,trim:0x111111,sill:0x1b2530},{base:0x16a34a,trim:0xffffff,sill:0x1b2530},{base:0x9b4dff,trim:0xffffff,sill:0x1b2530}],PW={base:0xffffff,trim:0xffffff,sill:0x20262e};
-const carRoot=new THREE.Group(),pcar=buildCar(TY.sport,PALS[0],2),car=pcar.g,wheels=pcar.wheels;
+const carRoot=new THREE.Group(),CT=(()=>{try{const c=localStorage.getItem('er_car');return TY[c]?c:'sport'}catch(e){return'sport'}})(),pcar=buildCar(TY[CT],PALS[0],CT==='sport'?2:1),car=pcar.g,wheels=pcar.wheels;
 carRoot.rotation.order='YXZ';carRoot.add(car);scene.add(carRoot);let ci=0;
 function setCol(i){ci=i;pcar.recolor(PALS[i]);document.querySelectorAll('#sw button').forEach((b,j)=>b.classList.toggle('on',j===i));saveOpts()}
 function saveOpts(){try{localStorage.setItem('er_opts',JSON.stringify({o1:$('o1').value,o3:$('o3').value,o4:$('o4').value,o5:$('o5').value,ci}))}catch(e){}}
@@ -586,13 +586,13 @@ function minimap(px,pz,yw){const R=200,cy0=R+60,sc=.36,KL=6,KM=KL/sc,fx=-Math.si
   mcar(q[0],q[1],-ph,big?19:15,big?46:26,hexC(VC[o.pi]))}
  mcar(R,cy0,0,15,28,hexC(PALS[ci].base));mmc.fillStyle='#fff';mmc.strokeStyle='#0b0e10';mmc.lineWidth=2.5;mmc.beginPath();mmc.moveTo(R,cy0-26);mmc.lineTo(R-8,cy0-16);mmc.lineTo(R+8,cy0-16);mmc.closePath();mmc.stroke();mmc.fill();
  mmc.restore()}
-setLevel(level);$('lv').value=level;
+let RENDER=()=>renderer.render(scene,camera);window.__er={THREE,renderer,scene,camera,sun,hemi,sky,road,terrain,pines,bushes,grass,farG,stems,heads,rt,sunDir,get lowQ(){return lowQ},CT,carRoot,car,pos:P,get tel(){return{v,s,d,vmax,state,level,goal,traffic,steer,paused,dead:state==='dead',up:!!(keys.arrowup||keys.w),dn:!!(keys.arrowdown||keys.s||keys[' '])}}};import('./phases234.js?v=2').then(x=>x.init(window.__er)).catch(e=>console.warn('Extras off:',e));import('./phase1.js?v=2').then(m=>{const r=m.init(window.__er);if(r)RENDER=r}).catch(e=>console.warn('Phase 1 effects off:',e));setLevel(level);$('lv').value=level;
 PALS.forEach((p,i)=>{const b=document.createElement('button');b.style.background='#'+p.base.toString(16).padStart(6,'0');b.setAttribute('aria-label','Car colour '+(i+1));b.onclick=()=>setCol(i);$('sw').appendChild(b)});
 try{const sv=JSON.parse(localStorage.getItem('er_opts')||'null');if(sv){for(const k of['o1','o3','o4','o5']){const el=$(k);if(sv[k]!=null&&[...el.options].some(o=>o.value===sv[k]))el.value=sv[k]}if(sv.ci>=0&&sv.ci<PALS.length)ci=sv.ci}else if(touch)$('o5').value='1'}catch(e){}
 readOpts();syncSeg();setCol(ci);for(const k of['o1','o3','o4','o5'])$(k).addEventListener('change',()=>{readOpts();saveOpts()});
 /* ---------- game loop ---------- */
 const camPos=new THREE.Vector3(),want=new THREE.Vector3(),clock=new THREE.Clock();
-function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);if(paused){renderer.render(scene,camera);return}
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);if(paused){RENDER();return}
  const play=state==='play',dead=state==='dead';
  if(dead){crashT+=dt;tscale=crashSev>.4?clamp(.22+crashT*.9,.22,1):1}else tscale=1;
  const dtc=dt*tscale;
@@ -634,7 +634,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
  $('bar').firstElementChild.style.width=pl?clamp(s/goal*100,0,100)+'%':'0';
  fxUpdate(dtc);
  minimap(carRoot.position.x,carRoot.position.z,yaw);
- renderer.render(scene,camera)}
+ RENDER()}
 frame();
 </script>
 </body>

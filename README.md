@@ -1,56 +1,66 @@
-# Endless Roads
+# Endless Roads 🛣️
 
-A browser-based 3D driving game. Weave through two-way traffic, stay on the road, and reach the finish distance to unlock faster, denser levels.
+A free, browser-based **endless 3D driving game**. Weave through two-way traffic, beat the clock, and survive crashes with real rigid-body physics. Plays on desktop and mobile, no install needed.
 
-**[▶ Play Endless Roads](https://vinuthan01.github.io/endless-roads/)**
-
-## Gameplay screenshot
-
-<p align="center">
-  <img src="screenshots/gameplay-level-2.png" alt="Endless Roads gameplay screenshot showing a blue sports car passing traffic on a mountain road at sunset" width="960">
-  <br><em>Level 2 — weaving through traffic at 326 km/h.</em>
-</p>
+**Play:** https://vinuthan01.github.io/endless-roads/
+**Dev:** Vinuthan01
 
 ## Features
+- **Infinite levels.** Every level has its own procedural road, scenery, traffic density and time limit. Start at any level.
+- **Crash physics.** Tumbling, flying wheels, sparks, smoke, debris, slow-motion, and real dents on your car.
+- **Traffic.** Sedans, SUVs, vans and trucks in two-way lanes, with working glow lights.
+- **Best times and stars** per level (saved in your browser).
+- **Cars.** Original procedural designs (no brands): Sprint GT, City Hatch, Road Sedan, Trail SUV, Thunder V8, Rough Pickup, Apex One. Cars unlock as you finish levels. 6 paint colours.
+- **Cameras:** Chase, Close, High, Hood.
+- **Controls for everyone:** keyboard, mouse look, touch buttons, steering wheel, or slide steering.
+- **Minimap** with real car colours, fullscreen, Add to Home Screen (PWA).
 
-- Procedurally varied roads, hills, and scenery
-- Two-way traffic with cars, vans, SUVs, and trucks
-- Endless levels that increase in speed and traffic density
-- Keyboard, mouse, and touch controls
-- Optional automatic acceleration and two steering modes
-- High and low graphics quality settings
-- Pause, sound controls, vehicle color selection, and a minimap
-- No installation or build step required
+### Look (Phase 1)
+Bloom, sun rays, colour grading, vignette, film grain, SMAA, sky-based reflections, cracked PBR asphalt with polished tyre lanes, wind-swayed grass and trees, moving cloud shadows, wet-road mode. Includes an **auto quality tier**: if your device is slow it turns effects off step by step. The **Low** graphics option skips all post-effects.
+
+### Audio (Phase 3)
+Original, procedurally generated driving music (relaxed, catchy, written in code, copyright-free). Separate **Music** and **Sound** volumes. Extra layers: tyre screech, wind, turbo whine and blow-off.
+
+### Gameplay extras (Phase 4)
+Speed lines, **near-miss combo score**, **ghost car** of your best run per level (race yourself), **rain** mode, and a **Daily Challenge** button.
 
 ## Controls
+| Action | Keys |
+|---|---|
+| Gas / Brake | W or ↑ / S or ↓ or Space |
+| Steer | A D or ← → |
+| Look | Mouse drag |
+| Pause | Esc |
+| Paint colour | C |
+| Mute | M |
+| Wet road | R |
+| Rain | T |
+| Garage (menu) | G |
+| Compare post-effects on/off | F2 |
+| Exposure down / up | [ and ] |
 
-| Action | Keyboard / mouse | Touch |
-| --- | --- | --- |
-| Accelerate | W or ↑ | ▲ |
-| Brake | S, ↓, or Space | ■ |
-| Steer | A / D or ← / → | ◀ / ▶, or slide on the left half of the screen |
-| Look around | Move the mouse while driving | Drag on the screen |
-| Pause / resume | Esc | Pause button |
-| Change vehicle color | C | On screen button |
-| Toggle sound | M | On screen button |
+## Files
+| File | What it is |
+|---|---|
+| `index.html` | The main game (Three.js r160, loaded from jsdelivr) |
+| `phase1.js` | Visual effects, PBR road, wind, wet road |
+| `phases234.js` | Garage and cars, music and audio layers, near-miss, ghost, rain, daily challenge |
+| `sw.js` | Service worker (offline, Add to Home Screen) |
+| `apply-all.ps1` | One-time patcher that connects the modules to `index.html` |
 
-The start screen also lets you choose the starting level, steering mode, automatic acceleration, and graphics quality. On phones, turn the device to landscape for the best view.
+If `phase1.js` or `phases234.js` fail to load, the game still runs with the original look and sound.
+
+## Saved data (localStorage keys)
+`er_lv` (level), `er_opts` (settings), `er_times` (best times), `er_fx` (wet road), `er_music` (music volume), `er_car` (chosen car), `er_ghost_<level>` (ghost runs).
+
+## Performance
+Target: 60 fps on a decent laptop, 30+ fps on a mid-range Android phone. Check your own numbers in the browser console: `__fx.ms` (frame time) and `__fx.tier` (3 = full effects).
+
+## Not done yet (roadmap)
+GLB/Draco car models, rotating showroom garage, cockpit camera and rear-view mirror, photo mode, crash replay camera, SSAO/GTAO, motion blur, skid marks and tyre smoke, gear-based engine sound.
 
 ## Run locally
+Use any static server (for example `python -m http.server`) and open `http://localhost:8000`. Opening the file directly will not work because of ES modules.
 
-Download or clone this repository, then open `index.html` in a modern browser. The game imports Three.js modules from jsDelivr, so an internet connection is needed when it loads.
-
-## Tech and credits
-
-The game uses HTML, CSS, JavaScript, and [Three.js](https://threejs.org/). Three.js is distributed under the MIT License. The game creates its sound effects and music with the Web Audio API. The gameplay screenshot shows Level 2 during a run.
-
-## License
-
-The project is available under the MIT License. See [`LICENSE`](LICENSE).
-
----
-
-Made by [vinuthan01](https://github.com/vinuthan01).
-
-
-
+## Credits and licence
+Everything (music, cars, textures) is original and generated in code. Built with [Three.js](https://threejs.org). See `LICENSE`.
