@@ -360,7 +360,7 @@ function buildTruck(){const g=new THREE.Group(),add=(w,h,d,x,y,z,m,p)=>{const o=
 const PALS=[{base:0x56b8f0,trim:0xffffff,sill:0x1b2530},{base:0xffffff,trim:0x2a9df4,sill:0x1b2530},{base:0xe23a2e,trim:0xffffff,sill:0x1b2530},{base:0xf2b705,trim:0x111111,sill:0x1b2530},{base:0x16a34a,trim:0xffffff,sill:0x1b2530},{base:0x9b4dff,trim:0xffffff,sill:0x1b2530}],PW={base:0xffffff,trim:0xffffff,sill:0x20262e};
 const carRoot=new THREE.Group(),pcar=buildCar(TY.sport,PALS[0],2),car=pcar.g,wheels=pcar.wheels;
 carRoot.rotation.order='YXZ';carRoot.add(car);scene.add(carRoot);let ci=0;
-function setCol(i){ci=i;pcar.recolor(PALS[i]);if(MP)mpHi();document.querySelectorAll('#sw button').forEach((b,j)=>b.classList.toggle('on',j===i));saveOpts()}
+function setCol(i){ci=i;pcar.recolor(PALS[i]);document.querySelectorAll('#sw button').forEach((b,j)=>b.classList.toggle('on',j===i));saveOpts()}
 function saveOpts(){try{localStorage.setItem('er_opts',JSON.stringify({o1:$('o1').value,o3:$('o3').value,o4:$('o4').value,o5:$('o5').value,ci}))}catch(e){}}
 /* ---------- input ---------- */
 const keys={};let started=false,muted=false,wRot=0,wHeld=null,wheelSteer=0;
@@ -632,8 +632,7 @@ const mpPanel=w=>{$('mpHome').style.display=w?'none':'block';$('mpWait').style.d
 function mpClose(){clearTimeout(mpTmr);try{MP&&MP.wait&&clearTimeout(MP.wait)}catch(e){}try{MP&&MP.conn&&MP.conn.close()}catch(e){}try{mpPeer&&mpPeer.destroy()}catch(e){}mpPeer=null;MP=null;mpCd=mpInv=mpLat=mpShk=mpT=0;mpRoot.visible=false;mpInfo.style.display=mpPM.style.display=mpPO.style.display='none';mpSay('')}
 function mpBack(){mpClose();mpPanel('')}
 function mpLeave(){mpBack();mpStat('');$('rb2').textContent='↻ REPLAY TO BEAT YOUR TIME'}
-function mpPaint(){mpOpp.recolor(PALS[MP&&MP.oc!=null?MP.oc:2]||PALS[2])}
-function mpHi(){try{MP&&MP.conn.open&&MP.conn.send({t:'hi',c:ci,n:mpName})}catch(e){}}
+function mpPaint(){const k=(MP&&MP.oc!=null&&MP.oc!==ci)?MP.oc:(ci+1)%PALS.length;mpOpp.recolor(PALS[k]||PALS[2])}
 function mpPeerNew(id){mpClose();if(typeof Peer==='undefined'){mpStat('Multiplayer needs an internet connection.');mpPanel('');return null}
  const p=mpPeer=new Peer(id,{debug:0});
  p.on('connection',c=>{if(MP){c.on('open',()=>{c.send({t:'busy'});setTimeout(()=>c.close(),300)});return}clearTimeout(mpTmr);mpAttach(c,true)});
@@ -654,7 +653,7 @@ function mpData(m){if(!MP||!m)return;
  else if(m.t==='fin'){MP.oFin=m.r;mpJudge()}
  else if(m.t==='rm'){MP.orm=1;mpRmTry()}}
 function mpGo(){const l=clamp(+$('lv').value|0||1,1,999999);try{MP.conn.send({t:'go',l})}catch(e){}mpStart(l)}
-function mpStart(l){if(!MP)return;mpHi();hideSheet();$('lv').value=l;begin();d=mpLane(MP.host);tl=1e9;mpInv=mpLat=mpShk=mpT=0;
+function mpStart(l){if(!MP)return;hideSheet();$('lv').value=l;begin();d=mpLane(MP.host);tl=1e9;mpInv=mpLat=mpShk=mpT=0;
  Object.assign(MP,{fin:null,oFin:null,o:null,has:0,rm:0,orm:0,done:0,cool:0,gw:null,ck:0,cn:-1,t0:0,hitO:0,cars:mpGen()});
  mpRoot.visible=false;mpCd=99;mpSay('');mpPM.dataset.n=mpName;mpPO.dataset.n=MP.on;mpPM.style.display=mpPO.style.display='block';
  clearTimeout(MP.wait);if(MP.host)MP.wait=setTimeout(mpCountdown,4000);else try{MP.conn.send({t:'rdy'})}catch(e){}}
