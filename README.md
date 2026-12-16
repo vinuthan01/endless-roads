@@ -7,8 +7,8 @@ A browser-based 3D driving game. Weave through two-way traffic, stay on the road
 ## Gameplay screenshot
 
 <p align="center">
-  <img src="screenshots/gameplay-level-2.png" alt="Endless Roads gameplay screenshot showing a blue sports car passing traffic on a mountain road at sunset" width="960">
-  <br><em>Level 2 — weaving through traffic at 326 km/h.</em>
+  <img src="screenshots/gameplay-level-2.png" alt="Endless Roads Level 10 gameplay screenshot showing the blue sports car on an alpine road at sunset" width="960">
+  <br><em>Level 10 — alpine road at 17 km/h.</em>
 </p>
 
 ## Features
@@ -42,7 +42,7 @@ Download or clone this repository, then open `index.html` in a modern browser. T
 
 ## Tech and credits
 
-The game uses HTML, CSS, JavaScript, and [Three.js](https://threejs.org/). Three.js is distributed under the MIT License. The game creates its sound effects and music with the Web Audio API. The gameplay screenshot shows Level 2 during a run.
+The game uses HTML, CSS, JavaScript, and [Three.js](https://threejs.org/). Three.js is distributed under the MIT License. The game creates its sound effects and music with the Web Audio API. The gameplay screenshot shows Level 10 during a run.
 
 The player vehicle uses [Sport Sedan](https://vinish.dev/free-3d-models/realistic-cars) by vinish.dev, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), recoloured for this game.
 
