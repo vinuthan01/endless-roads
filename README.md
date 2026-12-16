@@ -44,6 +44,8 @@ Download or clone this repository, then open `index.html` in a modern browser. T
 
 The game uses HTML, CSS, JavaScript, and [Three.js](https://threejs.org/). Three.js is distributed under the MIT License. The game creates its sound effects and music with the Web Audio API. The gameplay screenshot shows Level 2 during a run.
 
+The player vehicle uses [Sport Sedan](https://vinish.dev/free-3d-models/realistic-cars) by vinish.dev, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), recoloured for this game.
+
 ## License
 
 The project is available under the MIT License. See [`LICENSE`](LICENSE).

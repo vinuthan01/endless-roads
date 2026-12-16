@@ -171,6 +171,7 @@ body:not(.play) #hud,body:not(.play) #mm,body:not(.play) #bar,body:not(.play) #t
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const $=id=>document.getElementById(id), clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), hash=n=>{n=Math.sin(n*127.1+311.7)*43758.5453;return n-Math.floor(n)};
 /* ---------- road definition (endless, deterministic) ---------- */
 let Q={};
@@ -358,9 +359,15 @@ function buildTruck(){const g=new THREE.Group(),add=(w,h,d,x,y,z,m,p)=>{const o=
  return g}
 /* player car */
 const PALS=[{base:0x56b8f0,trim:0xffffff,sill:0x1b2530},{base:0xffffff,trim:0x2a9df4,sill:0x1b2530},{base:0xe23a2e,trim:0xffffff,sill:0x1b2530},{base:0xf2b705,trim:0x111111,sill:0x1b2530},{base:0x16a34a,trim:0xffffff,sill:0x1b2530},{base:0x9b4dff,trim:0xffffff,sill:0x1b2530}],PW={base:0xffffff,trim:0xffffff,sill:0x20262e};
-const carRoot=new THREE.Group(),pcar=buildCar(TY.sport,PALS[0],2),car=pcar.g,wheels=pcar.wheels;
-carRoot.rotation.order='YXZ';carRoot.add(car);scene.add(carRoot);let ci=0;
-function setCol(i){ci=i;pcar.recolor(PALS[i]);document.querySelectorAll('#sw button').forEach((b,j)=>b.classList.toggle('on',j===i));saveOpts()}
+const carRoot=new THREE.Group(),pcar=buildCar(TY.sport,PALS[0],2),car=pcar.g,wheels=pcar.wheels,importedCar=new THREE.Group(),importedCarMaterials=[],importedWheels=[];
+carRoot.rotation.order='YXZ';carRoot.add(car);car.add(importedCar);scene.add(carRoot);let ci=0;
+function tintImportedCar(palette){for(const m of importedCarMaterials)if(/^Paint_/i.test(m.name))m.color.setHex(palette.base)}
+const carModelUrl=new URL('./assets/realism/sport-sedan.glb',import.meta.url).href;
+new GLTFLoader().load(carModelUrl,gltf=>{const model=gltf.scene;model.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;
+ const apply=m=>{const x=m.clone();x.envMap=env;if(/^Paint_/i.test(x.name)){x.metalness=.42;x.roughness=.24;x.clearcoat=1;x.clearcoatRoughness=.16;x.envMapIntensity=1.15}importedCarMaterials.push(x);return x};o.material=Array.isArray(o.material)?o.material.map(apply):apply(o.material)});
+ for(const[name,index]of[['Wheel_FL',0],['Wheel_FR',1],['Wheel_RL',2],['Wheel_RR',3]]){const wheel=model.getObjectByName(name);if(wheel){wheel.rotation.reorder('YXZ');importedWheels.push({wheel,index,baseY:wheel.rotation.y})}}
+ importedCar.rotation.y=Math.PI;importedCar.add(model);for(const child of car.children)if(child!==importedCar)child.visible=false;tintImportedCar(PALS[ci])},undefined,err=>console.warn('Sport Sedan model did not load; keeping the built-in car.',err));
+function setCol(i){ci=i;pcar.recolor(PALS[i]);tintImportedCar(PALS[i]);document.querySelectorAll('#sw button').forEach((b,j)=>b.classList.toggle('on',j===i));saveOpts()}
 function saveOpts(){try{localStorage.setItem('er_opts',JSON.stringify({o1:$('o1').value,o3:$('o3').value,o4:$('o4').value,o5:$('o5').value,ci}))}catch(e){}}
 /* ---------- input ---------- */
 const keys={};let started=false,muted=false,wRot=0,wHeld=null,wheelSteer=0;
@@ -796,7 +803,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
  const c=cx(s),dc=dcx(s),nn=Math.sqrt(1+dc*dc),y=prb?Math.max(prb.p.y,H(s,d)):H(s,d)+(Math.abs(d)<5?.04:0),yaw=Math.atan2(-dc,1)-ang;
  if(prb)prb.sync();else{carRoot.position.set(c+d/nn,y,-s+d*dc/nn);carRoot.rotation.set(Math.atan((H(s+2.2,d)-H(s-2.2,d))/4.4),yaw,0)}
  car.rotation.z=prb?0:dead?0:car.rotation.z+(steer*v*.0007-car.rotation.z)*Math.min(1,dt*8);
- const sp0=prb?Math.min(prb.v.length(),40)*.5:v;wheels.forEach(o=>{o.w.rotation.x-=sp0*dt/.36;if(o.f&&!o.gone)o.piv.rotation.y=-steer*.4});
+ const sp0=prb?Math.min(prb.v.length(),40)*.5:v;wheels.forEach(o=>{o.w.rotation.x-=sp0*dt/.36;if(o.f&&!o.gone)o.piv.rotation.y=-steer*.4});importedWheels.forEach(({wheel,index,baseY})=>{wheel.rotation.x+=(index%2?-1:1)*sp0*dt/.36;wheel.rotation.y=baseY+(index<2?-steer*.4:0)});
  camYaw+=(yaw-camYaw)*(1-Math.exp(-dt*5));const CP=dead&&prb?CAMS.d:(CAMS[camK]||CAMS.c),ca=camYaw+oy,fx=-Math.sin(ca),fz=-Math.cos(ca),back=CP.b+v*CP.vb,cph=Math.cos(op);
  {const k=dead&&prb?1-Math.exp(-dt*2.4):1;cpx+=(carRoot.position.x-cpx)*k;cpy+=(y-cpy)*k;cpz+=(carRoot.position.z-cpz)*k}
  camera.position.set(cpx-fx*back*cph,Math.max(cpy+CP.h+Math.sin(op)*Math.max(back,3),cpy+1),cpz-fz*back*cph);first=false;
