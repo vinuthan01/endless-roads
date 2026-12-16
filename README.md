@@ -7,7 +7,7 @@ A browser-based 3D driving game. Weave through two-way traffic, stay on the road
 ## Gameplay screenshot
 
 <p align="center">
-  <img src="screenshots/gameplay-level-2.png" alt="Endless Roads Level 10 gameplay screenshot showing the blue sports car on an alpine road at sunset" width="960">
+  <img src="screenshots/gameplay-level-10.png" alt="Endless Roads Level 10 gameplay screenshot showing the blue sports car on an alpine road at sunset" width="960">
   <br><em>Level 10 — alpine road at 17 km/h.</em>
 </p>
 
