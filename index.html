@@ -373,11 +373,12 @@ function buildCar(t,pal,det){
  const bm=mat(0xffffff,{metalness:.45,roughness:.2,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.4,vertexColors:true});
  if(hd)Object.assign(bm,{iridescence:.22,iridescenceIOR:1.35,iridescenceThicknessRange:[200,450]});
  const body=new THREE.Mesh(geo,[bm,hd?carGlass:glassM]);body.castShadow=true;body.userData.p=1;g.add(body);
- const recolor=pl=>{const c=[new THREE.Color(pl.base),new THREE.Color(pl.trim),new THREE.Color(pl.sill)];for(let n=0;n<tags.length;n++){const k=c[tags[n]];col.setXYZ(n,k.r,k.g,k.b)}col.needsUpdate=true;if(wingM){wingM.color.set(pl.trim);endM.color.set(pl.base)}};
+ const recolor=pl=>{const c=[new THREE.Color(pl.base),new THREE.Color(pl.trim),new THREE.Color(pl.sill)];for(let n=0;n<tags.length;n++){const k=c[tags[n]];col.setXYZ(n,k.r,k.g,k.b)}col.needsUpdate=true;if(det===2)accM.color.set(pl.base);if(wingM){wingM.color.set(pl.trim);endM.color.set(pl.base)}};
  const add=(geo,m,x,y,z,rx=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=true;g.add(o);return o},sl=u=>Math.atan((topF(u+.1)-topF(u-.1))/.2);
  const accM=det===2?mat(pal.base,{metalness:.4,roughness:.2,clearcoat:1,envMapIntensity:1.3}):darkM;
  for(const sx of[-1,1]){let u=h-.4;add(BG(.44,.09,.15),lampM,sx*wF(u)*.62,topF(u)-.02,-u,sl(u));add(BG(.5,.15,.08),tailM,sx*wF(-h+.06)*.6,.74,h-.05);
   add(BG(.12,.1,.2),accM,sx*(wF(t.ws[0])*.95+.07),t.belt+.07,-(t.ws[0]-.1));
+  add(BG(.3,.04,.08),accM,sx*(wF(t.ws[0])*.95-.08),t.belt+.035,-(t.ws[0]-.1)); /* mirror stalk */
   if(det===1){for(const gu of[t.ws[0]-.12,bx,t.rw[0]+.1])add(BG(.012,.46,.012),darkM,sx*(wF(gu)+.003),.62,-gu);}if(det){add(new THREE.CylinderGeometry(.05,.05,.14,24).rotateX(Math.PI/2),chromeM,sx*.45,.32,h-.02)}}
  if(hd){add(new THREE.PlaneGeometry(1,.17),hexM,0,.48,-h-.012).rotation.y=Math.PI;add(new THREE.PlaneGeometry(1.1,.16),carbonM,0,.45,h+.012);
   for(const sx of[-1,1]){0&&halo(0xfff0d0,.45,sx*wF(h-.4)*.62,topF(h-.4),-(h-.36));0&&halo(0xff1a10,.4,sx*wF(-h+.06)*.6,.74,h+.02)}}else add(BG(.7,.12,.1),darkM,0,t.nose-.2,-(h-.05));
@@ -551,7 +552,7 @@ const upP=(f,dt,sp)=>{if(f.life<=0)return;f.life-=dt;if(f.life<=0){f.sp.visible=
  else{f.v.multiplyScalar(Math.exp(-dt*1.3));f.v.y+=1.8*dt;f.p.addScaledVector(f.v,dt)}
  const w=WP(-f.p.z,f.p.x,f.p.y);f.sp.position.set(w[0],w[1],w[2]);f.sp.scale.setScalar(f.s0+(f.s1-f.s0)*(1-t));f.m.opacity=f.a*(sp?t:Math.min(1,t*2.2)*t)};
 /* flying debris */
-const dgeo=new THREE.BoxGeometry(1,1,1),dmats={p:mat(0xffffff,{metalness:.5,roughness:.35}),o:mat(0xffffff,{metalness:.5,roughness:.35}),d:darkM,g:new THREE.MeshStandardMaterial({color:0xa8d8ee,transparent:true,opacity:.55,roughness:.1})},dbs=[];
+const dgeo=new THREE.BoxGeometry(1,1,1),dmats={p:mat(0xffffff,{metalness:.5,roughness:.35}),o:mat(0xffffff,{metalness:.5,roughness:.35}),d:darkM,g:new THREE.MeshStandardMaterial({color:0xc9cccf,transparent:true,opacity:.55,roughness:.1})},dbs=[];
 for(let i=0;i<46;i++){const m=new THREE.Mesh(dgeo,dmats.d);m.visible=false;scene.add(m);dbs.push({m,p:new V3,v:new V3,q:new QT,w:new V3,on:false,rest:false,sz:.2})}
 function spawnDeb(kind,n,pos,vel,sp,sz){for(let i=0;i<n;i++){const d=dbs.find(x=>!x.on);if(!d)return;d.on=true;d.rest=false;d.m.material=dmats[kind];d.m.visible=true;d.p.copy(pos);d.v.copy(vel);d.v.x+=(Math.random()-.5)*sp;d.v.y+=Math.random()*sp*.7;d.v.z+=(Math.random()-.5)*sp;
  d.q.setFromEuler(new THREE.Euler(Math.random()*6,Math.random()*6,Math.random()*6));d.w.set((Math.random()-.5)*20,(Math.random()-.5)*20,(Math.random()-.5)*20);const z=sz*(.4+Math.random()*.9);d.sz=z;d.m.scale.set(z,z*(kind==='g'?.1:.5),z*(.6+Math.random()*.8))}}
@@ -584,8 +585,8 @@ function dent(ix,iy,iz,sev){const a=pPos.array,cc=pCol.array,R=.95+sev*1.1,R2=R*
  for(let i=0;i<pPos.count;i++){const x=a[i*3],y=a[i*3+1],z=a[i*3+2],ex=x-ix,ey=(y-iy)*.8,ez=z-iz,q=(ex*ex+ey*ey+ez*ez)/R2;if(q>3)continue;const w=Math.exp(-q*1.5),k=sev*w,nz=Math.sin(x*9.1+z*6.3)*Math.sin(y*11+z*4.1+x*3);
   a[i*3]+=dx*k*.5+nz*k*.16;a[i*3+1]+=dy*k*.5-k*.1+nz*k*.12;a[i*3+2]+=dz*k*.55+nz*k*.16;const dk=Math.min(1,k*1.8);cc[i*3]+=(.1-cc[i*3])*dk;cc[i*3+1]+=(.09-cc[i*3+1])*dk;cc[i*3+2]+=(.09-cc[i*3+2])*dk}
  pPos.needsUpdate=pCol.needsUpdate=true;pGeo.computeVertexNormals()}
-const glassHurt=()=>{const g=pBody.material[1];g.color.setHex(0x59636d);g.metalness=.3;g.roughness=.35};
-function resetCar(){pPos.array.set(pPos0);pPos.needsUpdate=true;pGeo.computeVertexNormals();pcar.recolor(PALS[ci]);const g=pBody.material[1];g.color.copy(carGlass.color);g.metalness=carGlass.metalness;g.roughness=carGlass.roughness}
+const glassHurt=()=>{const g=pBody.material[1];g.color.setHex(0x17181a);g.metalness=.3;g.roughness=.35};
+function resetCar(){pPos.array.set(pPos0);pPos.needsUpdate=true;pGeo.computeVertexNormals();pcar.recolor(PALS[ci]);const g=pBody.material[1];g.color.setHex(0x08101a);g.metalness=.25;g.roughness=.02}
 function popWheel(ix,iz){let best=null,bd=1e9;for(const o of wheels){if(o.gone)continue;const p=o.piv.position,dd=(p.x-ix)*(p.x-ix)+(p.z-iz)*(p.z-iz);if(dd<bd){bd=dd;best=o}}if(!best)return;best.gone=true;const pv=best.piv,p0=pv.position.clone();
  const wp=p0.clone().sub(_g.set(0,prb.cy,0)).applyQuaternion(prb.q).add(prb.p),q=prb.q.clone().multiply(_h.setFromAxisAngle(YA,pv.rotation.y));scene.add(pv);
  freeWheels.push({pv,p0,p:wp,q,v:prb.v.clone().multiplyScalar(.8).add(new V3((Math.random()-.5)*14,5+Math.random()*7,(Math.random()-.5)*10))})}
@@ -982,7 +983,7 @@ const PAINT=[['#include <color_fragment>',`{float wl=1.271,y=vFP.y,ax=abs(vFP.x)
  float ao=(1.-smoothstep(.003,.014,seam))*step(.42,y)*step(y,.92)*step(.6,ax);
  ao=max(ao,(1.-smoothstep(.004,.016,abs(ax-.6)))*step(z,-.95)*step(.7,y));
  diffuseColor.rgb*=(1.-.75*ao)*(1.-.4*(1.-smoothstep(.43,.56,arch)));
- diffuseColor.rgb=mix(diffuseColor.rgb,uDirt*(.6+.6*n),gD);}`],['#include <normal_fragment_maps>',`normal=normalize(normal+(vec3(h21(floor(vFP.xz*260.)),h21(floor(vFP.zy*260.)),h21(floor(vFP.xy*260.)))-.5)*.22*(1.-gD)*(1.-smoothstep(5.,14.,length(vViewPosition))));`],['#include <clearcoat_normal_fragment_maps>',`clearcoatNormal=normalize(clearcoatNormal+(vec3(vnz(vFP.zy*55.),vnz(vFP.xz*55.),vnz(vFP.xy*55.))-.5)*.018);`],['#include <lights_physical_fragment>',`material.roughness=mix(material.roughness,.85,gD);material.clearcoat*=1.-gD;`]];
+ diffuseColor.rgb=mix(diffuseColor.rgb,uDirt*(.6+.6*n),gD);}`],['#include <normal_fragment_maps>',`normal=normalize(normal+(vec3(h21(floor(vFP.xz*260.)),h21(floor(vFP.zy*260.)),h21(floor(vFP.xy*260.)))-.5)*.22*(1.-gD)*(1.-smoothstep(5.,14.,length(vViewPosition)))*(1.-smoothstep(.72,.9,vFP.y)));`],['#include <clearcoat_normal_fragment_maps>',`clearcoatNormal=normalize(clearcoatNormal+(vec3(vnz(vFP.zy*55.),vnz(vFP.xz*55.),vnz(vFP.xy*55.))-.5)*.018*(1.-smoothstep(.72,.9,vFP.y)));`],['#include <lights_physical_fragment>',`material.roughness=mix(material.roughness,.85,gD);material.clearcoat*=1.-gD;`]];
 for(const m of[car.children[0].material[0],mpOpp.g.children[0].material[0],...vmc]){const prev=m.onBeforeCompile,key=m.customProgramCacheKey();
  m.onBeforeCompile=(sh,r)=>{prev.call(m,sh,r);sh.uniforms.uDirt=uDirt;sh.vertexShader='varying vec3 vFP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFP=position;');
   let f='uniform vec3 uDirt;varying vec3 vFP;float gD;\n'+NOISE+sh.fragmentShader;for(const[at,code]of PAINT)f=f.replace(at,at+'\n'+code);sh.fragmentShader=f};
@@ -1265,6 +1266,107 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
  if(MP)mpTick(dt);fxUpdate(dtc);
  minimap(carRoot.position.x,carRoot.position.z,yaw);
  draw()}
+/* ---------- procedural detail, player car only ---------- */
+{
+/* 1. procedural noise + texturing on the paint (multiplies the chosen colour, so every colour still works) */
+const m=car.children[0].material[0],prev=m.onBeforeCompile,key=m.customProgramCacheKey();
+m.onBeforeCompile=(sh,r)=>{prev.call(m,sh,r);
+ sh.vertexShader='varying vec3 vPP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPP=position;');
+ sh.fragmentShader=`varying vec3 vPP;
+float ph3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+float pn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(mix(ph3(i),ph3(i+vec3(1,0,0)),f.x),mix(ph3(i+vec3(0,1,0)),ph3(i+vec3(1,1,0)),f.x),f.y),mix(mix(ph3(i+vec3(0,0,1)),ph3(i+vec3(1,0,1)),f.x),mix(ph3(i+vec3(0,1,1)),ph3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float pfbm(vec3 p){return .57*pn3(p)+.29*pn3(p*2.03)+.14*pn3(p*4.01);}
+`+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+{diffuseColor.rgb*=.86+.28*pfbm(vPP*3.2); /* soft pearl variation */
+ vec2 w=vec2(vPP.z,vPP.y)*34.;vec2 c=floor(w),f=fract(w);
+ float weave=sin(3.1416*(mod(c.x+c.y,2.)>.5?f.x:f.y));
+ float near=1.-smoothstep(.25,.7,max(fwidth(w.x),fwidth(w.y))); /* fades before it can shimmer */
+ float low=1.-smoothstep(.46,.52,vPP.y);
+ diffuseColor.rgb*=mix(1.,.35+.5*mix(.6,weave,near),low);} /* carbon-weave lower body */`)};
+m.customProgramCacheKey=()=>key+'|proc';m.needsUpdate=true;
+/* 2. a carbon texture generated in code, for the new parts */
+const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');
+for(let y=0;y<16;y++)for(let x=0;x<16;x++){const g=q.createLinearGradient(x*8,y*8,x*8+((x+y)%2?8:0),y*8+((x+y)%2?0:8)),v=30+hash(x*13+y*7)*14|0;
+ g.addColorStop(0,'#0c0d10');g.addColorStop(.5,`rgb(${v+25},${v+27},${v+32})`);g.addColorStop(1,'#0c0d10');q.fillStyle=g;q.fillRect(x*8,y*8,8,8)}
+const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=8;
+const cf=new THREE.MeshStandardMaterial({map:tx,metalness:.4,roughness:.35});
+/* 3. procedural modeling: parts generated by loops, visual only */
+const part=(w,h,d,x,y,z,rx=0)=>{const o=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,2,Math.min(w,h,d)*.45),cf);o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=true;car.add(o)};
+const slope=u=>Math.atan((pcar.topF(u+.08)-pcar.topF(u-.08))/.16);
+for(const sx of[-1,1]){
+ for(let i=0;i<4;i++){const u=1+i*.11;part(.2-i*.018,.016,.045,sx*.38,pcar.topF(u)+.03,-u,slope(u)+.18)} /* hood louvres */
+ for(let i=0;i<14;i++){const u=-.72+i*.11;part(.07,.045,.118,sx*(pcar.wF(u)+.005),.29,-u)}} /* side skirts */
+for(let i=-2;i<=2;i++)part(.022,.13,.26,i*.17,.27,1.94); /* rear diffuser fins */
+}
+/* ---------- performance layer (add-on: gameplay code above is unchanged) ---------- */
+{
+/* 1. view culling: draw only the scenery instances the camera can see (the originals stay intact) */
+const SKIP=31,proxies=new Map(),vc=camera.clone(),fr=new THREE.Frustum(),pm=new THREE.Matrix4(),sph=new THREE.Sphere();
+const lastP=new V3(1e9,0,0),lastQ=new THREE.Quaternion();
+function proxyFor(src){const o=new THREE.InstancedMesh(src.geometry,src.material,src.instanceMatrix.count);
+ o.frustumCulled=false;o.userData.proxy=true;o.count=0;src.layers.set(SKIP);scene.add(o);proxies.set(src,{o,mv:-1,cv:-1,n:-1,geo:null})}
+function findNew(){for(const c of scene.children)if(c.isInstancedMesh&&!c.userData.proxy&&!proxies.has(c))proxyFor(c)}
+function cull(){const moved=lastP.distanceToSquared(camera.position)>36||lastQ.angleTo(camera.quaternion)>.05;
+ if(moved){lastP.copy(camera.position);lastQ.copy(camera.quaternion)}
+ /* a wider frustum than the real camera, so nothing pops in at the screen edges */
+ vc.fov=Math.min(camera.fov+24,120);vc.aspect=camera.aspect*1.1;vc.near=camera.near;vc.far=camera.far;vc.updateProjectionMatrix();
+ fr.setFromProjectionMatrix(pm.multiplyMatrices(vc.projectionMatrix,camera.matrixWorldInverse));
+ const cp=camera.position;
+ for(const[src,p]of proxies){const o=p.o;o.visible=src.visible;o.castShadow=src.castShadow;o.receiveShadow=src.receiveShadow;o.material=src.material;
+  if(!src.visible)continue;
+  const geo=src.geometry,sc=src.instanceColor,mv=src.instanceMatrix.version,cv=sc?sc.version:0;
+  if(!moved&&p.mv===mv&&p.cv===cv&&p.n===src.count&&p.geo===geo)continue;
+  p.mv=mv;p.cv=cv;p.n=src.count;p.geo=o.geometry=geo;
+  if(!geo.boundingSphere)geo.computeBoundingSphere();
+  const br=geo.boundingSphere.radius+geo.boundingSphere.center.length(),keep=src.castShadow?60:12;
+  if(!sc)o.instanceColor=null;else if(!o.instanceColor)o.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(src.instanceMatrix.count*3),3);
+  const A=src.instanceMatrix.array,B=o.instanceMatrix.array;let n=0;
+  for(let i=0;i<src.count;i++){const k=i*16,sx=A[k]*A[k]+A[k+1]*A[k+1]+A[k+2]*A[k+2],sy=A[k+4]*A[k+4]+A[k+5]*A[k+5]+A[k+6]*A[k+6],sz=A[k+8]*A[k+8]+A[k+9]*A[k+9]+A[k+10]*A[k+10],m=Math.max(sx,sy,sz);
+   if(m<1e-8)continue; /* empty slot */
+   sph.center.set(A[k+12],A[k+13],A[k+14]);const real=br*Math.sqrt(m);sph.radius=real+10;
+   const dx=sph.center.x-cp.x,dz=sph.center.z-cp.z,near=sph.radius+keep;
+   if(dx*dx+dz*dz>near*near&&!fr.intersectsSphere(sph))continue;
+   /* phones: skip far details only a couple of pixels wide (never shadow casters) */
+   if(touch&&!src.castShadow&&dx*dx+dz*dz>Math.max(22500,(real*250)**2))continue;
+   for(let j=0;j<16;j++)B[n*16+j]=A[k+j];
+   if(sc){const C=o.instanceColor.array;C[n*3]=sc.array[i*3];C[n*3+1]=sc.array[i*3+1];C[n*3+2]=sc.array[i*3+2]}
+   n++}
+  o.count=n;o.instanceMatrix.needsUpdate=true;if(sc)o.instanceColor.needsUpdate=true}}
+findNew();
+scene.onBeforeRender=(r,sc,cam)=>{if(cam===camera)cull()};
+
+/* 2. phones only: sharper picture, cheaper glow, resolution that follows the frame rate */
+let tune=()=>{};
+if(touch){
+ const bloom=comp.passes.find(p=>p instanceof UnrealBloomPass);
+ if(bloom){const size=bloom.setSize.bind(bloom);bloom.setSize=(w,h)=>size(w/2,h/2)} /* glow is soft anyway */
+ const sharp=new ShaderPass({uniforms:{tDiffuse:{value:null},px:{value:new THREE.Vector2()}},
+  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform sampler2D tDiffuse;uniform vec2 px;varying vec2 v;void main(){
+vec3 c=texture2D(tDiffuse,v).rgb,a=texture2D(tDiffuse,v+vec2(px.x,0.)).rgb,b=texture2D(tDiffuse,v-vec2(px.x,0.)).rgb,d=texture2D(tDiffuse,v+vec2(0.,px.y)).rgb,e=texture2D(tDiffuse,v-vec2(0.,px.y)).rgb;
+vec3 lo=min(c,min(min(a,b),min(d,e))),hi=max(c,max(max(a,b),max(d,e)));
+gl_FragColor=vec4(clamp(c+(c*4.-a-b-d-e)*.2,lo,hi),1.);}`});
+ const size=sharp.setSize.bind(sharp);sharp.setSize=(w,h)=>{sharp.uniforms.px.value.set(1/w,1/h);size(w,h)};
+ comp.addPass(sharp);cw=0;
+ const MAX=Math.min(devicePixelRatio,2),MIN=Math.min(devicePixelRatio,1.25);
+ let scale=MIN,frames=0,t0=performance.now(),hold=0;
+ tune=()=>{if(lowQ)return;
+  if(renderer.getPixelRatio()!==scale)renderer.setPixelRatio(scale);
+  const now=performance.now();
+  if(state!=='play'||paused){frames=0;t0=now;return}
+  frames++;if(now-t0<2000)return;
+  const fps=frames*1000/(now-t0);frames=0;t0=now;
+  if(fps<40){scale=Math.max(MIN,scale-.15);hold=5}
+  else if(hold>0)hold--;
+  else if(fps>55)scale=Math.min(MAX,scale+.1)}}
+/* 3. phones only: rebuild terrain and scenery half as often (removes regular stutter; the world extends far past this step) */
+if(touch){const world=buildWorld,trees=buildTrees;let wk='',tk='';
+ buildWorld=base=>{const b=Math.floor(base/(2*L))*2*L,key=[b,Q.p4,BIO?.id].join();if(key!==wk){wk=key;world(b)}};
+ buildTrees=k0=>{const k=Math.floor(k0/2)*2,key=[k,Q.p4,BIO?.id].join();if(key!==tk){tk=key;trees(k)}}}
+const baseDraw=draw;
+draw=()=>{findNew();tune();baseDraw()};
+}
 frame();
 </script>
 </body>
